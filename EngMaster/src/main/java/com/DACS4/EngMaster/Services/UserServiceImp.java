@@ -1,8 +1,8 @@
 package com.DACS4.EngMaster.Services;
 
 import com.DACS4.EngMaster.Repository.UserRepository;
-import com.DACS4.EngMaster.Models.Course;
 import com.DACS4.EngMaster.Models.User;
+import com.DACS4.EngMaster.Repository.MongoCascadeDelete;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,10 +16,12 @@ import java.util.List;
 public class UserServiceImp implements UserService{
 
 
+    private final MongoCascadeDelete cascadeDelete;
     private final UserRepository repo;
 
     @Autowired
-    public UserServiceImp(UserRepository repo) {
+    public UserServiceImp(UserRepository repo, MongoCascadeDelete cascadeDelete) {
+        this.cascadeDelete = cascadeDelete;
         this.repo = repo;
     }
     @Override
@@ -64,7 +66,7 @@ public class UserServiceImp implements UserService{
     @Override
     public ArrayList<User> ViewUsers(User user) {
         System.out.println("Admin user : " + user);
-        ArrayList<User> users = (ArrayList<User>) repo.findAll();
+        ArrayList<User> users = new ArrayList<>(repo.findAll());
         System.out.println("User List : " + users);
 
         Iterator<User> iterator = users.iterator();
@@ -80,36 +82,11 @@ public class UserServiceImp implements UserService{
 
 
     @Override
-    public Boolean UpdateCourseUser(Long userId, Course course) {
-        try {
-            // Fetch the user by ID directly from the repository
-            Optional<User> existingUser = repo.findById(userId); // userId is of type Long
-            if (existingUser.isPresent()) {
-                // User exists, update the course
-                User user = existingUser.get();
-                List<Course> CourseList = new ArrayList<>();
-                CourseList.add(course);
-                user.setCreatedCourses(CourseList); // Update user
-                repo.save(user); // Save updated user
-                System.out.println("User updated: " + user);
-                return true;
-            } else {
-                // User not found
-                System.out.println("User not found with ID: " + userId);
-                return false;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    @Override
     public Boolean DelUser(Long userId) {
         try {
             Optional<User> user = repo.findById(userId);
             if (user.isPresent()) {
-                repo.deleteById(userId);
+                cascadeDelete.user(userId);
                 return true;
             }
             return false;

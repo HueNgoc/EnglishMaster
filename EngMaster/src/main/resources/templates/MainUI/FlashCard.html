@@ -1,36 +1,42 @@
 <!DOCTYPE html>
-<html lang="en"xmlns:th="http://www.thymeleaf.org">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Flashcard Learning App</title>
-    <!-- Link to external CSS file -->
-    <link th:href="@{/css/MainUiCss/FlashCard.css}" rel="stylesheet">
-
-    <!-- Bootstrap CSS -->
-    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Link to Font Awesome for icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Flashcards · MasterEnglish</title>
+    <link th:href="@{/CSS/MainUiCSS/LearningTheme.css}" rel="stylesheet">
+    <link th:href="@{/CSS/MainUiCSS/FlashCard.css}" rel="stylesheet">
+    <script th:src="@{/JS/FlashCard.js}" defer></script>
 </head>
 <body>
-
-<div class="container">
-    <h1 class="text-center my-4">
-        <i class="fas fa-book-open"></i> English Flashcards
-    </h1>
-    <div class="row" id="flashcard-container">
-        <!-- Flashcards will be dynamically added here -->
-    </div>
-</div>
-
-<!-- Link to external JavaScript file -->
-<script th:src="@{/JS/FlashCard.js}"></script>
-
-<!-- Bootstrap JS (optional for some UI components) -->
-<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
+<main class="deck">
+    <a class="deck-back" th:if="${preview}"
+       th:href="@{/MainUI/CourseStudio/{id}(id=${courseId},tab='flashcards',lessonId=${lesson.id})}">← Biên soạn flashcards</a>
+    <a class="deck-back" th:unless="${preview}"
+       th:href="@{/MainUI/ViewSessionDetail(courseId=${courseId},lessonId=${lesson.id})}">← Quay lại bài học</a>
+    <header class="deck-heading">
+        <div>
+            <p th:text="|Unit ${lesson.ordinalNumbers} · ${lesson.sessionName}|"></p>
+            <h1>Flashcards</h1>
+        </div>
+        <span class="deck-count" th:text="|${#lists.size(cards)} thẻ|"></span>
+    </header>
+    <p class="deck-empty" th:if="${#lists.isEmpty(cards)}">Unit này chưa có từ vựng để tạo flashcard.</p>
+    <ul class="deck-grid" th:unless="${#lists.isEmpty(cards)}">
+        <li th:each="card : ${cards}">
+            <button class="deck-card" type="button" aria-pressed="false">
+                <span class="deck-face" data-face="front">
+                    <strong th:text="${card.cardFront()}"></strong>
+                    <span class="deck-phonetic" th:if="${!#strings.isEmpty(card.phonetic)}" th:text="${card.phonetic}"></span>
+                </span>
+                <span class="deck-face" data-face="back" hidden>
+                    <strong th:text="${card.cardBack()}"></strong>
+                    <span class="deck-example" th:if="${!#strings.isEmpty(card.flashcardExample)}" th:text="${card.flashcardExample}"></span>
+                </span>
+                <span class="deck-hint">Lật thẻ để xem nghĩa</span>
+            </button>
+        </li>
+    </ul>
+</main>
 </body>
 </html>

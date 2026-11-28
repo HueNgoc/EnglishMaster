@@ -17,8 +17,6 @@ function loadApplications() {
             return response.json();
         })
         .then(data => {
-            console.log("Lecturer Applications:", data);
-
             // Get the table body element
             const tableBody = document.getElementById('applications-table');
 
@@ -28,25 +26,21 @@ function loadApplications() {
             // Populate table rows with fetched data
             data.forEach((application, index) => {
                 const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${index + 1}</td>
-                    <td>${application.fullName}</td>
-                    <td>${application.email}</td>
-                    <td>${application.phone}</td>
-                    <td>${application.degree}</td>
-                    <td>${application.experience}</td>
-                    <td>${application.coverLetter}</td>                
-                    <td>
-                        <button title="View User" aria-label="View cv" data-id="${application.id}">
+                const values = [index + 1, application.fullName, application.email, application.phone, application.degree,
+                    application.experience, application.specialization, application.certifications, application.coverLetter];
+                for (const value of values) {
+                    row.insertCell().textContent = value ?? '—';
+                }
+                row.insertCell().innerHTML = `
+                        <button title="View CV" aria-label="View cv">
                             <i class="fas fa-eye"></i>
                         </button>
-                        <button title="Delete" aria-label="Deny request" data-id="${application.id}">
+                        <button title="Delete" aria-label="Deny request">
                             <i class="fas fa-trash-alt"></i>
                         </button>
-                        <button title="Accept User" aria-label="Accept request" data-id="${application.id}">
+                        <button title="Accept User" aria-label="Accept request">
                             <i class="fas fa-check"></i>
                         </button>
-                    </td>
                 `;
 
                 // Add event listeners to buttons
@@ -139,8 +133,6 @@ function deleteItem(applicationId) {
 // Function to handle view CV action
 
 function viewCv(application) {
-    console.log("View application details for:", application);
-
     // Check if there's a CV in the application data
     if (application.cvFile) {
         let cvFile = application.cvFile;
